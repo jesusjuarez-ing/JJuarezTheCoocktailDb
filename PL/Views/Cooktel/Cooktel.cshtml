@@ -1,0 +1,47 @@
+﻿
+@{
+    ViewBag.Title = "Cooktel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="cocktail-list">
+    <h1>Búsqueda de cócteles</h1>
+    <input type="text" id="search-input">
+    <button id="search-button" onclick="cocktail()">Buscar</button>
+</div>
+
+<div id="cocktail-results" style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;"></div>
+
+<script>
+    function cocktail() {
+        $.ajax({
+            url: 'https://www.thecocktaildb.com/api/json/v1/1/search.php?s=' + $('#search-input').val(),
+            method: 'GET',
+            success: function (data) {
+                $('#cocktail-results').empty();
+                if (data.drinks) {
+                    data.drinks.forEach(function (drink) {
+                        $('#cocktail-results').append(
+                            '<div style="border: 1px solid #ccc; padding: 10px; width: 200px; text-align: center;">' +
+                            '<img src="' + drink.strDrinkThumb + '" alt="' + drink.strDrink + '" style="width:100%; height:auto;">' +
+                            '<h3>' + drink.strDrink + '</h3>' +
+                            '<button class="btn btn-primary" onclick="verDetalles(\'' + drink.idDrink + '\')">Ver Detalles</button>' +
+                            '</div>'
+                        );
+                    });
+                } else {
+                    $('#cocktail-results').append('<p>No se encontraron cócteles.</p>');
+                }
+            },
+            error: function () {
+                alert('Error al buscar cócteles.');
+            }
+        });
+    }
+
+    function verDetalles(id) {
+        // Ir a la acción del controlador CocktailController → Detalle
+        window.location.href = '/Cooktel/Detalle?id=' + id;
+    }
+
+</script>

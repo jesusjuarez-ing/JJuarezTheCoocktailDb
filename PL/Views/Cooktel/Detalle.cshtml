@@ -1,0 +1,39 @@
+﻿
+@{
+    ViewBag.Title = "Detalle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+    <h1>Detalle del Cóctel</h1>
+    <div id="detalle-coctel"></div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        if (id) {
+            fetch('https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=' + id)
+                .then(response => response.json())
+                .then(data => {
+                    const drink = data.drinks[0];
+
+                    let ingredientes = '';
+                    for (let i = 1; i <= 15; i++) {
+                        const ing = drink['strIngredient' + i];
+                        const medida = drink['strMeasure' + i];
+                        if (ing) {
+                            ingredientes += `<li>${medida || ''} ${ing}</li>`;
+                        }
+                    }
+
+                    document.getElementById('detalle-coctel').innerHTML = `
+                        <h2>${drink.strDrink}</h2>
+                        <img src="${drink.strDrinkThumb}" alt="${drink.strDrink}" style="width:300px;">
+                        <h3>Ingredientes</h3>
+                        <ul>${ingredientes}</ul>
+                        <h3>Instrucciones</h3>
+                        <p>${drink.strInstructions}</p>
+                    `;
+                });
+        } else {
+            document.getElementById('detalle-coctel').innerHTML = '<p>No se especificó ningún cóctel.</p>';
+        }</script>
+
